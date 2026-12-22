@@ -13,6 +13,7 @@ Personal project, built for my own use and shared as-is under the MIT licence. F
 - **Topics:** mountains, night sky, ocean, music (strings, sound waves, vinyl), embers and abstract
 - **Your own:** type words or emoji. "Autumn forest in the rain" becomes pines, falling leaves and rain; emoji become a pattern. It knows a fixed list of English words, shown in the panel, and tells you which ones it can't draw yet
 - **Sizes:** presets from phone to 4K and ultrawide, or any size up to 100 megapixels
+- **On a phone:** two sizes, vertical and horizontal, matched to the phone's own screen
 - **Colours:** ten palettes, or pick your own five
 - **Adjust:** detail, brightness, grain, and a calm area that keeps part of the picture quiet behind your icons
 - **History and favourites:** your latest 30 pictures stay in a strip below the preview; star the ones you want to keep

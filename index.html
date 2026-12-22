@@ -53,7 +53,36 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 .pic .star{position:absolute;top:3px;right:3px;padding:0;width:24px;height:24px;line-height:22px;border:0;background:#000a;font-size:15px}
 .star[aria-pressed=true]{color:#ffc65c}
 [hidden]{display:none!important}
-@media(max-width:760px){body{display:block;height:auto}main{position:sticky;top:0;background:var(--bg);z-index:1}#hist{padding:6px 12px 0}#stage{height:34vh;flex:none;padding:12px}#bar{padding:8px 12px}aside{border:0}}
+/* Narrow screens: picture and buttons stay on top, everything else scrolls below. */
+@media(max-width:760px){
+body{display:flex;flex-direction:column;height:auto;min-height:100vh}
+main{display:contents}
+#stage{order:1;flex:none;height:46vh;height:46svh;padding:10px;position:sticky;top:0;z-index:2;background:var(--bg)}
+#bar{order:2;position:sticky;top:46vh;top:46svh;z-index:2;background:var(--bg);padding:0 12px 10px;gap:6px;border:0;border-bottom:1px solid var(--line)}
+#hist{order:3;border:0;padding:8px 12px 0}
+aside{order:4;border:0;overflow:visible}
+}
+/* A phone on its side: settings left, picture and buttons right. */
+@media(pointer:coarse) and (max-height:500px) and (min-width:761px){
+body{grid-template-columns:290px 1fr;height:100svh}
+main{overflow-y:auto}
+#stage{flex:none;height:calc(100svh - 84px);padding:10px}
+#bar{order:1;padding:0 12px 10px;gap:6px;border:0}
+#hist{order:2;padding:8px 12px}
+}
+@media(max-width:760px),(pointer:coarse) and (max-height:500px){
+.long{display:none}
+#status{flex:1 0 100%;font-size:13px;text-align:center}
+#bar button{flex:1 1 auto;padding:10px 7px;font-size:14px;white-space:nowrap}
+input[type=text],input[type=number],select{font-size:16px}
+input[type=range]{height:30px}
+.pic .go{margin:auto}
+.pic img{height:84px}
+.pic .star{position:static;display:block;width:100%;min-width:38px;height:32px;background:none}
+#histBar{flex-wrap:wrap}
+#histBar button{padding:7px 9px}
+}
+@media(max-width:380px){#bar{gap:4px;padding:0 8px 10px}#bar button{padding:10px 4px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -72,9 +101,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
     </div>
   </section>
   <section><h2>Size</h2>
-    <select id="preset" aria-label="Size preset"></select>
+    <div class="topics" id="sizePhone" hidden><button type="button" id="vert">Vertical</button><button type="button" id="horiz">Horizontal</button></div>
+    <div id="sizeFull"><select id="preset" aria-label="Size preset"></select>
     <div class="row"><div><label for="w">Width</label><input type="number" id="w" min="64" max="12000"></div>
-    <div><label for="h">Height</label><input type="number" id="h" min="64" max="12000"></div></div>
+    <div><label for="h">Height</label><input type="number" id="h" min="64" max="12000"></div></div></div>
     <p class="hint" id="sizeHint" aria-live="polite"></p>
   </section>
   <section><h2>Colours</h2>
@@ -97,10 +127,10 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 <main>
   <div id="stage"><canvas id="view" role="img" aria-label="Wallpaper preview"></canvas></div>
   <div id="hist"><div id="histBar"><b id="histTitle">History</b>
-    <button id="onlyFav" aria-pressed="false">★ Favourites</button><button id="exp">Export favourites</button><button id="imp">Import</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+    <button id="onlyFav" aria-pressed="false">★ Favourites</button><button id="exp">Export<span class="long"> favourites</span></button><button id="imp">Import</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
     <div id="strip"></div></div>
   <div id="bar"><span id="status" aria-live="polite"></span>
-    <button id="keep" class="star" aria-pressed="false">☆ Favourite</button><button id="surprise">Surprise me</button><button id="again">New version</button><button class="main" id="save">Download PNG</button></div>
+    <button id="keep" class="star" aria-pressed="false" aria-label="Favourite">☆<span class="long"> Favourite</span></button><button id="surprise">Surprise me</button><button id="again">New version</button><button class="main" id="save">Download<span class="long"> PNG</span></button></div>
 </main>
 <script>
 "use strict";
@@ -340,8 +370,13 @@ function calm(g,cv,s){
 
 /* ---------- Page ---------- */
 const $=id=>document.getElementById(id),newSeed=()=>String(Math.floor(Math.random()*1e6)).padStart(6,"0");
+/* Phones get two sizes: their own screen, upright or on its side. */
+const PHONE=matchMedia("(pointer:coarse) and (max-width:760px),(pointer:coarse) and (max-height:500px)");
+const [SHORT,LONG]=[screen.width,screen.height].map(v=>clamp(Math.round(v*(devicePixelRatio||1)),64,12000)).sort((a,b)=>a-b);
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
 const S={topic:"embers",variant:"any",words:"autumn forest in the rain",autocol:true,caption:false,w:1920,h:1080,cols:[...PALETTES.Ember],detail:50,bright:0,grain:12,calm:"none",calmAmt:70,seed:newSeed()};
 const MAXPX=1e8;
+if(PHONE.matches){S.w=SHORT;S.h=LONG}
 const FRESH={...S};
 /* Turn anything from an address or an imported file into safe settings. */
 function clean(q){const o={...FRESH,cols:[...FRESH.cols]};
@@ -363,6 +398,9 @@ for(const n in PALETTES)palBtns[n]=button($("pals"),`<span class="sw">${PALETTES
 for(let i=0;i<5;i++){const e=document.createElement("input");e.type="color";e.setAttribute("aria-label",`Colour ${i+1} of 5`);e.oninput=()=>{S.cols=[...activeColours(S)];S.cols[i]=e.value;S.autocol=false;update()};$("cols").append(e)}
 $("preset").innerHTML=SIZES.map(([n,w,h],i)=>`<option value="${i}">${n} (${w} × ${h})</option>`).join("")+'<option value="custom">Custom</option>';
 $("preset").onchange=e=>{const z=SIZES[e.target.value];if(z){S.w=z[1];S.h=z[2];update()}else $("w").focus()};
+$("vert").onclick=()=>{S.w=SHORT;S.h=LONG;update()};
+$("horiz").onclick=()=>{S.w=LONG;S.h=SHORT;update()};
+PHONE.addEventListener("change",()=>update());
 $("vocab").textContent=[...new Set([SCENES,EXTRAS,COLOURS].flatMap(m=>Object.values(m).join(" ").split(" ")))].sort().join(", ");
 for(const k of["detail","bright","grain","calmAmt"])$(k).oninput=e=>{S[k]=+e.target.value;update()};
 for(const k of["variant","calm"])$(k).onchange=e=>{S[k]=e.target.value;update()};
@@ -400,7 +438,7 @@ function drawHist(){
     const b=button(d,e.star?"★":"☆",()=>star(e.id));b.className="star";b.setAttribute("aria-pressed",e.star);b.setAttribute("aria-label","Favourite "+name);strip.append(d)}
   if(!list.length){const h=document.createElement("p");h.className="hint";h.textContent=onlyFav?"No favourites yet. Click the star on a picture to keep it.":"Your pictures will appear here.";strip.append(h)}
   strip.scrollLeft=at;$("onlyFav").textContent=`★ Favourites (${favs})`;$("onlyFav").setAttribute("aria-pressed",onlyFav);$("histTitle").textContent=onlyFav?"Favourites":"History";$("exp").disabled=!favs;
-  const on=!!current()?.star;$("keep").textContent=on?"★ Favourite":"☆ Favourite";$("keep").setAttribute("aria-pressed",on)}
+  const on=!!current()?.star;$("keep").firstChild.data=on?"★":"☆";$("keep").setAttribute("aria-pressed",on)}
 function importFavs(text){
   const j=JSON.parse(text);if(!Array.isArray(j?.favourites))throw new Error("not a favourites file");
   flush();let n=0;const cv=document.createElement("canvas");
@@ -430,6 +468,8 @@ function update(force){
   for(const k of["words","seed","w","h","detail","bright","grain","calm","calmAmt"])if(force===true||document.activeElement!==$(k)||$(k).type!=="text"&&$(k).type!=="number")$(k).value=S[k];
   $("autocol").checked=S.autocol;$("caption").checked=S.caption;$("calmBox").hidden=S.calm==="none";
   const z=SIZES.findIndex(q=>q[1]===S.w&&q[2]===S.h);$("preset").value=z<0?"custom":z;
+  $("sizePhone").hidden=!PHONE.matches;$("sizeFull").hidden=PHONE.matches;
+  $("vert").setAttribute("aria-pressed",S.w===SHORT&&S.h===LONG);$("horiz").setAttribute("aria-pressed",S.w===LONG&&S.h===SHORT);
   const big=S.w*S.h>MAXPX;$("sizeHint").textContent=big?"That is too large for a browser to save. Keep it under 100 megapixels.":"";$("save").disabled=big;
   $("status").textContent=`${S.w} × ${S.h}, seed ${S.seed}`;
   if(!queued)queued=requestAnimationFrame(()=>{queued=0;paint();saveHash()});
@@ -440,13 +480,18 @@ function paint(){
   const v=$("view");v.style.width=w+"px";v.style.height=h+"px";render(v,S,Math.max(1,Math.round(w*q)),Math.max(1,Math.round(h*q)))}
 function fileName(){const t=S.topic==="own"?(S.words.toLowerCase().match(/[\p{L}\p{N}]+/gu)||["own"]).slice(0,5).join("-"):S.topic;return`wallpaper-${t}-${S.seed.replace(/[^\p{L}\p{N}]+/gu,"-")}-${S.w}x${S.h}.png`}
 function makePng(){return new Promise((ok,no)=>{const cv=document.createElement("canvas");render(cv,S,S.w,S.h);cv.toBlob(b=>b?ok(b):no(new Error("empty image")),"image/png")})}
-$("save").onclick=async()=>{const b=$("save"),name=fileName();commit();const id=cur;b.disabled=true;b.textContent="Painting…";await new Promise(r=>setTimeout(r,40));
-  try{const url=URL.createObjectURL(await makePng()),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);$("status").textContent="Saved as "+name;const e=hist.find(q=>q.id===id);if(e){e.done=true;writeHist()}}
+$("save").onclick=async()=>{const b=$("save"),name=fileName();commit();const id=cur;b.disabled=true;const label=b.innerHTML;b.textContent="Painting…";await new Promise(r=>setTimeout(r,40));
+  try{const png=await makePng();
+    /* iPhone and iPad: the share menu is the way into Photos. Elsewhere a plain download works best. */
+    const file=new File([png],name,{type:"image/png"});let shared=false;
+    if(IOS&&navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});shared=true}catch(e){if(e.name==="AbortError"){$("status").textContent="Not saved";b.disabled=false;b.innerHTML=label;return}}
+    if(!shared){const url=URL.createObjectURL(png),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)}$("status").textContent=shared?"Done":"Saved as "+name;const e=hist.find(q=>q.id===id);if(e){e.done=true;writeHist()}}
   catch{$("status").textContent="The browser could not make an image this large. Try a smaller size."}
-  b.disabled=false;b.textContent="Download PNG"};
+  b.disabled=false;b.innerHTML=label};
 $("again").onclick=()=>{flush();startNew();S.seed=newSeed();update()};
 $("surprise").onclick=()=>{flush();startNew();const q=makeRng(newSeed()+Date.now());S.topic=q.pick(Object.keys(TOPICS).filter(t=>t!=="own"));S.variant="any";S.cols=[...q.pick(Object.values(PALETTES))];S.detail=q.i(20,90);S.bright=q.i(-10,15);S.grain=q.i(0,30);S.calm=q()<.7?"none":q.pick(["left","right","top","bottom","centre"]);S.calmAmt=q.i(40,90);S.seed=newSeed();update()};
-addEventListener("resize",()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;paint()})});
+let seen="";
+addEventListener("resize",()=>{const now=$("stage").clientWidth+"x"+$("stage").clientHeight;if(now===seen)return;seen=now;if(!queued)queued=requestAnimationFrame(()=>{queued=0;paint()})});
 addEventListener("hashchange",()=>{flush();loadHash();cur=hist.find(e=>same(e.s,S))?.id??null;update(true)});
 loadHash();cur=hist.find(e=>same(e.s,S))?.id??null;update();drawHist();
 </script>
