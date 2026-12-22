@@ -92,7 +92,7 @@ input[type=range]{height:30px}
     <div class="topics" id="topics"></div>
     <div id="variantBox" hidden><label for="variant">Style</label><select id="variant"></select></div>
     <div id="ownBox" hidden>
-      <label for="words">Your words or emoji</label>
+      <label for="words">Your words</label>
       <input type="text" id="words" maxlength="120" placeholder="autumn forest in the rain">
       <p class="hint" id="heard" aria-live="polite"></p>
       <label class="check"><input type="checkbox" id="autocol">Let my words choose the colours</label>
@@ -167,40 +167,35 @@ const SCENES={
   flow:"wind flow dream dreams hair silk",soft:"calm minimal simple soft gradient peace quiet"
 };
 const EXTRAS={
-  rain:"rain rainy storm drizzle",snow:"snow snowy winter christmas ice",fog:"fog foggy mist misty clouds cloudy",
+  rain:"rain rainy storm drizzle thunder lightning umbrella",snow:"snow snowy winter christmas christmas-tree xmas santa ice snowman snowflake ski skiing snowboard snowboarding",fog:"fog foggy mist misty clouds cloudy",
   stars:"stars star night midnight galaxy space",moon:"moon moonlight moonlit",leaves:"autumn fall leaves",
-  petals:"blossom petals spring sakura flower cherry",fireflies:"fireflies magic fairy glow",hearts:"love heart hearts valentine"
+  petals:"blossom petals spring sakura flower cherry rose tulip daisy garden",fireflies:"fireflies magic fairy glow",hearts:"love heart hearts valentine wedding romance romantic"
 };
 const COLOURS={
-  Ember:"fire ember embers campfire lava red flames orange",Dusk:"sunset dusk evening sunrise dawn warm desert dunes sand",
-  Mist:"fog foggy mist misty rain rainy winter snow snowy ice cold cloudy",Forest:"forest woods jungle green nature spring pine",
-  Aurora:"aurora northern magic teal",Lagoon:"ocean sea beach lake water blue tropical island summer",
-  Blossom:"blossom sakura petals love heart hearts pink flower cherry valentine",Autumn:"autumn fall leaves brown gold yellow vinyl",
-  Ink:"black white grey gray minimal mono",Violet:"space galaxy night midnight purple violet nebula cyberpunk synth dream dreams"
+  Ember:"fire ember embers campfire lava red flames orange",Dusk:"sunset dusk evening sunrise dawn warm desert dunes sand sun sunny sunshine",
+  Mist:"fog foggy mist misty rain rainy winter snow snowy ice cold cloudy snowman snowflake ski skiing snowboard snowboarding christmas christmas-tree xmas santa",Forest:"forest woods jungle green nature spring pine",
+  Aurora:"aurora northern magic teal",Lagoon:"ocean sea beach lake water blue tropical island summer boat ship sailing surf surfing whale dolphin palm palm-tree",
+  Blossom:"blossom sakura petals love heart hearts pink flower cherry valentine rose tulip garden wedding romance romantic",Autumn:"autumn fall leaves brown gold yellow vinyl",
+  Ink:"black white grey gray minimal mono",Violet:"space galaxy night midnight purple violet nebula cyberpunk synth dream dreams rocket spaceship telescope astronomy"
 };
-/* Everyday things, scattered as emoji. Plurals and small typos are handled below, so one form is enough. Join phrases with a dash. */
-const THINGS={
-  /* animals */
-  "🐱":"cat kitten kitty","🐶":"dog puppy","🐰":"rabbit bunny","🐭":"mouse","🐹":"hamster","🦊":"fox","🐻":"bear","🐼":"panda","🐨":"koala","🐯":"tiger","🦁":"lion","🐮":"cow","🐷":"pig","🐑":"sheep lamb","🐐":"goat","🐴":"horse pony","🦄":"unicorn","🦓":"zebra","🦒":"giraffe","🐘":"elephant","🐵":"monkey","🐺":"wolf","🦌":"deer reindeer","🦔":"hedgehog","🐿️":"squirrel","🦇":"bat","🐸":"frog","🐢":"turtle tortoise","🐍":"snake","🐉":"dragon","🦖":"dinosaur","🐔":"chicken hen","🦆":"duck","🦢":"swan","🦉":"owl","🦅":"eagle","🐦":"bird","🦜":"parrot","🐧":"penguin","🐟":"fish","🐠":"goldfish","🐬":"dolphin","🐳":"whale","🦈":"shark","🐙":"octopus","🦀":"crab","🐚":"shell seashell","🐝":"bee","🐞":"ladybug ladybird","🦋":"butterfly","🐌":"snail","🐾":"paw pet animal",
-  /* plants and weather */
-  "🌸":"flower","🌹":"rose","🌷":"tulip","🌻":"sunflower garden","🌼":"daisy","🌵":"cactus","🌴":"palm palm-tree","🌱":"plant seedling","🌿":"grass herb fern","🍀":"clover luck lucky","🍄":"mushroom","🌈":"rainbow","⚡":"lightning thunder electricity","☀️":"sun sunny sunshine","🌍":"earth world globe","🌋":"volcano","🌪️":"tornado","⛄":"snowman","❄️":"snowflake",
-  /* food and drink */
-  "☕":"coffee espresso cappuccino","🍵":"tea matcha","🍺":"beer","🍷":"wine","🍹":"cocktail","🥛":"milk","🍎":"apple","🍌":"banana","🍓":"strawberry","🍇":"grape","🍋":"lemon","🍉":"watermelon melon","🍍":"pineapple","🍑":"peach","🥑":"avocado","🍅":"tomato","🥕":"carrot","🌽":"corn","🌶️":"pepper chili","🍞":"bread","🥐":"croissant","🧀":"cheese","🥚":"egg","🍕":"pizza","🍔":"burger hamburger","🍟":"fries chips","🌮":"taco","🍝":"pasta spaghetti","🍜":"noodle ramen soup","🍚":"rice","🍣":"sushi","🍦":"ice-cream","🍩":"donut doughnut","🍪":"cookie biscuit","🎂":"cake birthday","🧁":"cupcake","🍫":"chocolate","🍬":"candy sweets","🍯":"honey","🍿":"popcorn","🍽️":"food dinner restaurant",
-  /* transport and places */
-  "🚗":"car automobile auto","🚕":"taxi cab","🏎️":"racecar race-car","🚌":"bus","🚚":"truck lorry","🚜":"tractor farm","🚲":"bike bicycle cycling","🛵":"scooter","🏍️":"motorcycle motorbike","🚂":"train locomotive railway","🚋":"tram","✈️":"airplane aeroplane plane flight","🚁":"helicopter","🚀":"rocket spaceship","🛸":"ufo alien","⛵":"sailboat boat sailing","🚢":"ship ferry","⚓":"anchor","🎈":"balloon party","🏠":"house home","🏰":"castle","⛪":"church","🏫":"school","🏥":"hospital","🌉":"bridge","🛣️":"road highway","🎡":"ferris-wheel fair","🎪":"circus","⛺":"tent camping","🧳":"travel suitcase holiday vacation","🗺️":"map",
-  /* home and work */
-  "💻":"computer laptop pc coding programming","⌨️":"keyboard","🖥️":"monitor desktop","📱":"phone smartphone","📷":"camera photo photography","📺":"tv television","📻":"radio","🔋":"battery","🤖":"robot","💡":"lamp light lightbulb idea","🕯️":"candle","⏰":"clock alarm","⌚":"watch","🔑":"key","🚪":"door","🛏️":"bed","🛋️":"sofa couch","🛁":"bath bathtub","🧸":"toy teddy teddy-bear","🎁":"gift present","✉️":"letter mail email","📚":"book library reading","📝":"writing writer","✏️":"pencil","🖋️":"pen","📖":"story novel","✂️":"scissors","🔧":"tool wrench","🔨":"hammer","💰":"money","☂️":"umbrella","👓":"glasses","🎩":"hat","👕":"shirt t-shirt","👗":"dress","👟":"shoe sneaker","👜":"bag handbag","💍":"ring wedding","💎":"diamond gem crystal jewel","👑":"crown king queen",
-  /* music, art, games, sport */
-  "🎵":"note musical","🥁":"drum drummer","🎺":"trumpet","🎷":"saxophone sax","🎤":"microphone singer singing karaoke","🎧":"headphone headphones","🎹":"synthesizer keys","🎨":"art paint artist colourful colorful","🎭":"theatre theater","🎬":"movie film cinema","🎮":"game gaming videogame video-game","🕹️":"arcade joystick retro","🎲":"dice board-game","🧩":"puzzle","♟️":"chess","⚽":"football soccer","🏀":"basketball","🎾":"tennis","⚾":"baseball","🏐":"volleyball","🎳":"bowling","⛳":"golf","🎿":"ski skiing","🏂":"snowboard","🏄":"surf surfing surfer","🏊":"swim swimming swimmer","🏃":"run running runner","🧘":"yoga meditation","🛹":"skateboard","🎣":"fishing","🏆":"trophy winner",
-  /* people, fantasy, holidays */
-  "😀":"smile happy smiley","😂":"laugh funny","😎":"cool","👶":"baby","🧙":"wizard","🧜":"mermaid","🥷":"ninja","🏴‍☠️":"pirate","👻":"ghost","🎃":"halloween pumpkin","💀":"skull skeleton","🧛":"vampire","👽":"extraterrestrial","👼":"angel","🎄":"christmas xmas christmas-tree","🎅":"santa","🐣":"easter chick","🎆":"fireworks firework new-year","🧭":"compass adventure","🔭":"telescope astronomy","🔬":"microscope science"
+/* Words that belong to a scene. They only choose it when no place is named: "boat" is an ocean, "boat in the forest" a forest. */
+const HINTS={
+  mountains:"hike hiking climb climbing cabin ski skiing snowboard snowboarding",
+  forest:"deer reindeer fox owl squirrel hedgehog wolf bear camping tent mushroom",
+  ocean:"boat ship sailboat sailing ferry surf surfing surfer whale dolphin shark fish fishing swim swimming mermaid pirate anchor harbour harbor coast shell palm palm-tree",
+  city:"car automobile taxi cab bus tram bridge traffic downtown",
+  desert:"cactus camel",
+  night:"rocket spaceship astronaut telescope astronomy ufo alien",
+  waves:"drum drummer trumpet saxophone sax synthesizer keyboard headphones radio microphone singer singing karaoke concert",
+  vinyl:"turntable dj",
+  embers:"candle volcano dragon fireworks firework"
 };
 const FILLER=new Set("a an the in on of at with and or my by over under to from for some is it i me you your her his our their this that are into near lots many very big small little old new please".split(" "));
 const IRREGULAR={mice:"mouse",geese:"goose",wolves:"wolf",leaf:"leaves"};
-/* One dictionary: word -> scenes, extras, colours and things. */
+/* One dictionary: word -> scenes, extras, colours and hints. */
 const DICT=new Map();
-for(const[kind,map]of Object.entries({scenes:SCENES,extras:EXTRAS,colours:COLOURS,things:THINGS}))for(const k in map)for(const w of map[k].split(" ")){
-  if(!DICT.has(w))DICT.set(w,{scenes:[],extras:[],colours:[],things:[]});DICT.get(w)[kind].push(k)}
+for(const[kind,map]of Object.entries({scenes:SCENES,extras:EXTRAS,colours:COLOURS,hints:HINTS}))for(const k in map)for(const w of map[k].split(" ")){
+  if(!DICT.has(w))DICT.set(w,{scenes:[],extras:[],colours:[],hints:[]});DICT.get(w)[kind].push(k)}
 const PHRASES=[...DICT.keys()].filter(w=>w.includes("-")).map(w=>[new RegExp("(?<![\\p{L}-])"+w.replace("-","[ -]")+"(?:s|es)?(?![\\p{L}-])","gu"),w]);
 /* True when one letter was added, left out, changed or swapped with its neighbour. */
 function nearly(a,b){
@@ -355,25 +350,21 @@ const extra={
   fireflies(g){const r=g.r;g.c.save();g.c.globalCompositeOperation="lighter";for(let i=0;i<g.W*g.H/16000;i++){const x=r()*g.W,y=g.H*(1-r()*.75),s=r.r(1.2,3.4);glow(g,x,y,s*11,.82,.55);g.c.fillStyle=g.p(1);dot(g,x,y,s)}g.c.restore()}
 };
 function flakes(g,[a,b],n,path,tilt=3.1){const c=g.c,r=g.r;for(let i=0;i<g.W*g.H/1e6*n;i++){const s=5+r()**2.5*22;c.save();c.translate(r()*g.W,r()*g.H);c.rotate(r.r(-tilt,tilt));c.scale(1,r.r(.55,1));c.fillStyle=g.p(r.r(a,b),r.r(.55,.95));c.beginPath();path(c,s);c.fill();c.restore()}}
-function emojis(g,list){const c=g.c,r=g.r,cell=mix(230,110,g.d);c.textAlign="center";c.textBaseline="middle";let j=0;
-  for(let y=cell/2;y<g.H+cell/2;y+=cell,j++)for(let x=(j%2?0:cell/2);x<g.W+cell/2;x+=cell){c.save();c.translate(x+r.r(-.2,.2)*cell,y+r.r(-.2,.2)*cell);c.rotate(r.r(-.4,.4));c.font=`${Math.round(cell*r.r(.26,.5))}px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif`;c.fillStyle=g.p(.9);c.fillText(r.pick(list),0,0);c.restore()}}
 function caption(g,text){const c=g.c;c.textAlign="center";c.textBaseline="middle";let s=110;const font=()=>c.font=`600 ${s}px Georgia,"Noto Serif",serif`;font();s=Math.max(18,Math.min(110,s*g.W*.8/c.measureText(text).width));font();c.save();c.shadowColor=g.p(0,.8);c.shadowBlur=28*g.k;c.fillStyle=g.p(1);c.fillText(text,g.W/2,g.H*.42);c.restore()}
 
 function understand(text){
-  const emoji=text.match(/\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*/gu)||[];
   let plain=text.toLowerCase().replace(/[\u2018\u2019]/g,"'");for(const[find,w]of PHRASES)plain=plain.replace(find,w);
   const words=(plain.match(/\p{L}[\p{L}\p{M}'-]*/gu)||[]).flatMap(w=>w.includes("-")&&!lookUp(w)?w.split("-").filter(Boolean):[w]).filter(w=>!FILLER.has(w));
-  const known=[],unknown=[],scenes=[],extras=new Set();let palette=null;
+  const known=[],unknown=[],scenes=[],hints=[],extras=new Set();let palette=null;
   for(const w of words){const k=lookUp(w);if(!k){unknown.push(w);continue}
-    const d=DICT.get(k);scenes.push(...d.scenes);d.extras.forEach(x=>extras.add(x));palette??=d.colours[0];
-    if(d.things.length&&!emoji.includes(d.things[0]))emoji.push(...d.things);
+    const d=DICT.get(k);scenes.push(...d.scenes);hints.push(...d.hints);d.extras.forEach(x=>extras.add(x));palette??=d.colours[0];
     const typo=w.length>4&&k[0]===w[0]&&nearly(w,k)&&w!==k+"s"&&w+"s"!==k&&w!==k;
-    known.push((typo?w+" → ":"")+k.replace("-"," ")+(d.things.length?" "+d.things[0]:""))}
+    known.push((typo?w+" → ":"")+k.replace("-"," "))}
   /* A landscape wins over plain sky, so "stars over the ocean" stays an ocean. */
-  let scene=scenes.find(s=>s!=="night")||scenes[0];
+  let scene=scenes.find(s=>s!=="night")||hints[0]||scenes[0];
   if(!scene&&(extras.has("stars")||extras.has("moon")))scene="night";
   if(!scene)scene=extras.has("leaves")||extras.has("snow")||extras.has("rain")||extras.has("fog")?"forest":"soft";
-  return{emoji,known,unknown,scene,extras:[...extras],palette}}
+  return{known,unknown,scene,extras:[...extras],palette}}
 
 /* ---------- Render ---------- */
 function activeColours(s){if(s.topic==="own"&&s.autocol){const u=understand(s.words);if(u.palette)return PALETTES[u.palette]}return s.cols}
@@ -387,9 +378,9 @@ function render(cv,s,pw,ph){
   const g={c,W,H,r,n:makeNoise(r),p:makeRamp(activeColours(s)),d:s.detail/100,x,k:pw/W};
   c.setTransform(pw/W,0,0,ph/H,0,0);
   draw[scene](g);
-  if(u){u.extras.forEach(e=>extra[e](g));if(u.emoji.length)emojis(g,u.emoji)}
+  if(u){u.extras.forEach(e=>extra[e](g));}
   if(s.calm!=="none")calm(g,cv,s);
-  if(u&&s.caption&&s.words.trim())caption(g,s.words.trim());
+  if(u&&s.caption){const t=s.words.replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D/gu,"").replace(/\s+/g," ").trim();if(t)caption(g,t)}
   if(s.bright){const b=s.bright/100;c.globalCompositeOperation=b>0?"color-dodge":"multiply";const v=Math.round(255*(b>0?b*.75:1+b));fill(g,`rgb(${v},${v},${v})`);c.globalCompositeOperation="source-over"}
   if(s.grain){const q=256,t=sheet(q,q),tx=t.getContext("2d"),im=tx.createImageData(q,q),gr=makeRng("grain"+s.seed);for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=gr()*255;im.data[i+3]=255}tx.putImageData(im,0,0);
     c.save();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="overlay";c.globalAlpha=s.grain/100*.5;c.fillStyle=c.createPattern(t,"repeat");c.fillRect(0,0,pw,ph);c.restore()}
@@ -502,8 +493,8 @@ function update(force){
   const V=TOPICS[S.topic].v;$("variantBox").hidden=!V;
   if(V){$("variant").innerHTML='<option value="any">Any</option>'+Object.entries(V).map(([k,n])=>`<option value="${k}">${n}</option>`).join("");if(!V[S.variant])S.variant="any";$("variant").value=S.variant}
   $("ownBox").hidden=S.topic!=="own";
-  if(S.topic==="own"){const u=understand(S.words),a=[];if(u.known.length)a.push("Understood: "+u.known.join(", ")+".");if(u.emoji.length)a.push("Scattered around: "+[...new Set(u.emoji)].join(" ")+".");
-    if(u.unknown.length)a.push("Can't draw yet: "+u.unknown.join(", ")+". These only change the random pattern.");$("heard").textContent=a.join(" ")||"Type a few words or emoji."}
+  if(S.topic==="own"){const u=understand(S.words),a=[];if(u.known.length)a.push("Understood: "+u.known.join(", ")+".");
+    if(u.unknown.length)a.push("Can't draw yet: "+u.unknown.join(", ")+". These add nothing to the picture.");$("heard").textContent=a.join(" ")||"Type a few words."}
   const A=activeColours(S);[...$("cols").children].forEach((e,i)=>e.value=A[i]);
   for(const n in palBtns)palBtns[n].setAttribute("aria-pressed",PALETTES[n].join()===A.join());
   for(const k of["words","seed","w","h","detail","bright","grain","calm","calmAmt"])if(force===true||document.activeElement!==$(k)||$(k).type!=="text"&&$(k).type!=="number")$(k).value=S[k];
